@@ -224,11 +224,15 @@ def update_user_context(user_id, mode, context):
 
 # ================= TTS =================
 def speak_to_file(text, slow=False):
-    os.makedirs("static/audio", exist_ok=True)
-    filename = f"{uuid.uuid4()}.mp3"
-    path = f"static/audio/{filename}"
-    gTTS(text=text, lang="en", slow=slow).save(path)
-    return "/" + path
+    try:
+        os.makedirs("static/audio", exist_ok=True)
+        filename = f"{uuid.uuid4()}.mp3"
+        path = f"static/audio/{filename}"
+        gTTS(text=text, lang="en", slow=slow).save(path)
+        return "/" + path
+    except Exception as e:
+        print(f"TTS error for text '{text[:30]}': {e}")
+        return None
 
 # ================= AI FUNCTIONS WITH ISOLATED MEMORY =================
 
@@ -1311,17 +1315,19 @@ RULES:
 
 Now create a NEW, DIFFERENT sentence using "{word}"."""
 
-    response = client.chat.completions.create(
-        model="llama-3.1-8b-instant",
-        messages=[{"role": "user", "content": prompt}],
-        temperature=0.8,
-        max_tokens=50
-    )
-
-    sentence = response.choices[0].message.content.strip()
-    sentence = re.sub(r'^["\']+|["\']+$', '', sentence)
-   
-    return sentence
+    try:
+        response = client.chat.completions.create(
+            model="llama-3.1-8b-instant",
+            messages=[{"role": "user", "content": prompt}],
+            temperature=0.8,
+            max_tokens=50
+        )
+        sentence = response.choices[0].message.content.strip()
+        sentence = re.sub(r'^["\']+|["\']+$', '', sentence)
+        return sentence
+    except Exception as e:
+        print(f"Error getting sentence usage: {e}")
+        return f"The word is used in English sentences."
 
 def get_word_meaning(word):
     """Enhanced function to explain ANY word - from simple to very complex"""
@@ -1383,12 +1389,17 @@ Now provide the complete explanation:"""
         return result
     
     except Exception as e:
-        # Robust fallback if AI fails
         print(f"Error getting meaning for '{word}': {str(e)}")
-        return f"""MEANING: {word.capitalize()} is an English word. It has a specific meaning in the English language.
-EXAMPLE: This is how you might use the word {word} in a sentence.
+        # Check if it looks like a proper name (capitalized, no spaces common in names)
+        if word.replace(' ', '').isalpha() and word[0].isupper():
+            return f"""MEANING: '{word}' appears to be a proper name (like a person or place), not a regular English word.
+EXAMPLE: Names like '{word}' are used to identify specific people or places.
+TYPE: proper noun
+TIP: Try searching for a regular English word to learn its meaning!"""
+        return f"""MEANING: {word.capitalize()} is an English word used in various contexts.
+EXAMPLE: You can use the word '{word}' in your daily conversations.
 TYPE: word
-TIP: If you want to learn more about '{word}', try looking it up in a dictionary or asking your teacher for help!"""
+TIP: Try looking up '{word}' in a dictionary to learn more about it!"""
 
 def compare_words(student_text, correct_text):
     student_words = student_text.lower().split()
@@ -1947,18 +1958,21 @@ def repeat_sentence():
     
     user_level = 1
     if 'user_id' in session:
-        user_data = users_db.get(session['user_id'], {})
+        user_data = get_user_by_id(session['user_id']) or {}
         user_level = user_data.get('level', 1)
    
-    sentence = generate_repeat_sentence(category, difficulty, user_level)
-    audio_normal = speak_to_file(sentence, slow=False)
-    audio_slow = speak_to_file(sentence, slow=True)
-
-    return jsonify({
-        "sentence": sentence,
-        "audio": audio_normal,
-        "audio_slow": audio_slow
-    })
+    try:
+        sentence = generate_repeat_sentence(category, difficulty, user_level)
+        audio_normal = speak_to_file(sentence, slow=False)
+        audio_slow = speak_to_file(sentence, slow=True)
+        return jsonify({
+            "sentence": sentence,
+            "audio": audio_normal,
+            "audio_slow": audio_slow
+        })
+    except Exception as e:
+        print(f"Repeat sentence error: {e}")
+        return jsonify({"error": "Could not load sentence. Please try again."}), 500
 
 @app.route("/check_repeat", methods=["POST"])
 def check_repeat():
@@ -2034,7 +2048,7 @@ def spell_word():
     
     user_level = 1
     if 'user_id' in session:
-        user_data = users_db.get(session['user_id'], {})
+        user_data = get_user_by_id(session['user_id']) or {}
         user_level = user_data.get('level', 1)
    
     word = generate_spell_word(difficulty, user_level)
