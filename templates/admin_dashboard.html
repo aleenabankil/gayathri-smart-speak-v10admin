@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Smart Speak</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            padding: 20px;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+        
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .btn-light {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        
+        .btn-light:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .stat-icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .section-title {
+            font-size: 22px;
+            color: #333;
+            font-weight: 600;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        
+        .badge-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .badge-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .teacher-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .teacher-info {
+            margin-bottom: 15px;
+        }
+        
+        .teacher-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        
+        .teacher-details {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .teacher-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-approve {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-approve:hover {
+            background: #218838;
+        }
+        
+        .btn-reject {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-reject:hover {
+            background: #c82333;
+        }
+        
+        .btn-delete {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-delete:hover {
+            background: #5a6268;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            background: #f8f9fa;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #dee2e6;
+        }
+        
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🛡️ Admin Dashboard</h1>
+        <p>Welcome back, {{ admin_name }}!</p>
+        <div class="header-actions">
+            <a href="/" class="btn btn-light">🏠 Home</a>
+            <a href="/logout" class="btn btn-light">🚪 Logout</a>
+        </div>
+    </div>
+    
+    <div id="message" class="message"></div>
+    
+    <!-- Statistics -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">👨‍🎓</div>
+            <div class="stat-value">{{ stats.total_students if stats else 0 }}</div>
+            <div class="stat-label">Total Students</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">👨‍🏫</div>
+            <div class="stat-value">{{ stats.total_teachers if stats else 0 }}</div>
+            <div class="stat-label">Total Teachers</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">⏳</div>
+            <div class="stat-value">{{ stats.pending_teachers if stats else 0 }}</div>
+            <div class="stat-label">Pending Approvals</div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-value">{{ stats.approved_teachers if stats else 0 }}</div>
+            <div class="stat-label">Approved Teachers</div>
+        </div>
+    </div>
+    
+    <!-- Pending Teacher Approvals -->
+    <div class="section">
+        <div class="section-header">
+            <h2 class="section-title">⏳ Pending Teacher Approvals</h2>
+            <span class="badge badge-pending">{{ pending_teachers|length }} Pending</span>
+        </div>
+        
+        <div id="pendingTeachersContainer">
+            {% if pending_teachers %}
+                {% for teacher in pending_teachers %}
+                <div class="teacher-card" id="teacher-{{ teacher._id }}">
+                    <div class="teacher-info">
+                        <div class="teacher-name">{{ teacher.name }}</div>
+                        <div class="teacher-details">
+                            Username: <strong>{{ teacher.username }}</strong><br>
+                            Signup Date: {{ teacher.signup_date or 'Unknown' }}
+                        </div>
+                    </div>
+                    <div class="teacher-actions">
+                        <button class="btn btn-approve" onclick="approveTeacher('{{ teacher._id }}', '{{ teacher.name }}')">
+                            ✅ Approve
+                        </button>
+                        <button class="btn btn-reject" onclick="rejectTeacher('{{ teacher._id }}', '{{ teacher.name }}')">
+                            ❌ Reject
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state">
+                    <div class="empty-state-icon">✨</div>
+                    <div>No pending teacher approvals</div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- All Teachers -->
+    <div class="section">
+        <div class="section-header">
+            <h2 class="section-title">👨‍🏫 All Teachers</h2>
+        </div>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Username</th>
+                    <th>Status</th>
+                    <th>Signup Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if all_teachers %}
+                    {% for teacher in all_teachers %}
+                    <tr id="row-{{ teacher._id }}">
+                        <td>{{ teacher.name }}</td>
+                        <td>{{ teacher.username }}</td>
+                        <td>
+                            {% set status = teacher.status or 'approved' %}
+                            <span class="badge badge-{{ status }}">{{ status.upper() }}</span>
+                        </td>
+                        <td>{{ teacher.signup_date or teacher.created_at or 'Unknown' }}</td>
+                        <td>
+                            {% if teacher.status == 'approved' %}
+                                <button class="btn btn-delete" onclick="deleteTeacher('{{ teacher._id }}', '{{ teacher.name }}')">
+                                    🗑️ Delete
+                                </button>
+                            {% elif teacher.status == 'rejected' %}
+                                <button class="btn btn-delete" onclick="deleteTeacher('{{ teacher._id }}', '{{ teacher.name }}')">
+                                    🗑️ Delete
+                                </button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="empty-state">No teachers found</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        function showMessage(message, type = 'success') {
+            const messageDiv = document.getElementById('message');
+            messageDiv.className = `message ${type}`;
+            messageDiv.textContent = message;
+            messageDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 5000);
+            
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+        
+        async function approveTeacher(teacherId, teacherName) {
+            if (!confirm(`Approve ${teacherName} as a teacher?`)) return;
+            
+            try {
+                const response = await fetch('/admin/api/approve-teacher', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ teacher_id: teacherId })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage(data.message, 'success');
+                    // Remove from pending list
+                    const card = document.getElementById(`teacher-${teacherId}`);
+                    if (card) card.remove();
+                    
+                    // Reload page after 2 seconds to refresh all lists
+                    setTimeout(() => location.reload(), 2000);
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('Error approving teacher', 'error');
+            }
+        }
+        
+        async function rejectTeacher(teacherId, teacherName) {
+            const reason = prompt(`Why are you rejecting ${teacherName}? (This will be shown to the teacher)`, 'Does not meet requirements');
+            if (!reason) return;
+            
+            try {
+                const response = await fetch('/admin/api/reject-teacher', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ teacher_id: teacherId, reason: reason })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage(data.message, 'success');
+                    // Remove from pending list
+                    const card = document.getElementById(`teacher-${teacherId}`);
+                    if (card) card.remove();
+                    
+                    // Reload page after 2 seconds to refresh all lists
+                    setTimeout(() => location.reload(), 2000);
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('Error rejecting teacher', 'error');
+            }
+        }
+        
+        async function deleteTeacher(teacherId, teacherName) {
+            if (!confirm(`PERMANENTLY DELETE ${teacherName}? This cannot be undone!`)) return;
+            
+            try {
+                const response = await fetch('/admin/api/delete-teacher', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ teacher_id: teacherId })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showMessage(data.message, 'success');
+                    // Remove from table
+                    const row = document.getElementById(`row-${teacherId}`);
+                    if (row) row.remove();
+                } else {
+                    showMessage(data.message, 'error');
+                }
+            } catch (error) {
+                showMessage('Error deleting teacher', 'error');
+            }
+        }
+    </script>
+</body>
+</html>
